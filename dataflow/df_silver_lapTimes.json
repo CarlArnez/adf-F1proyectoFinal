@@ -1,0 +1,37 @@
+{
+	"name": "df_silver_lapTimes",
+	"properties": {
+		"folder": {
+			"name": "Silver"
+		},
+		"type": "MappingDataFlow",
+		"typeProperties": {
+			"sources": [
+				{
+					"dataset": {
+						"referenceName": "sql_silver_lapTimes",
+						"type": "DatasetReference"
+					},
+					"name": "source1"
+				}
+			],
+			"sinks": [],
+			"transformations": [],
+			"scriptLines": [
+				"source(output(",
+				"          race_id as integer,",
+				"          driver_id as integer,",
+				"          lap as integer,",
+				"          position as integer,",
+				"          lap_time_str as string,",
+				"          milliseconds as integer,",
+				"          {_cleaned_at} as timestamp",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     isolationLevel: 'READ_UNCOMMITTED',",
+				"     format: 'table') ~> source1"
+			]
+		}
+	}
+}

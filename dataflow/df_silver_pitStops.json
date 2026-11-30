@@ -1,0 +1,38 @@
+{
+	"name": "df_silver_pitStops",
+	"properties": {
+		"folder": {
+			"name": "Silver"
+		},
+		"type": "MappingDataFlow",
+		"typeProperties": {
+			"sources": [
+				{
+					"dataset": {
+						"referenceName": "sql_silver_pitStops",
+						"type": "DatasetReference"
+					},
+					"name": "source1"
+				}
+			],
+			"sinks": [],
+			"transformations": [],
+			"scriptLines": [
+				"source(output(",
+				"          race_id as integer,",
+				"          driver_id as integer,",
+				"          stop_number as integer,",
+				"          lap_number as integer,",
+				"          pit_time as timestamp,",
+				"          duration_str as string,",
+				"          duration_ms as integer,",
+				"          {_cleaned_at} as timestamp",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     isolationLevel: 'READ_UNCOMMITTED',",
+				"     format: 'table') ~> source1"
+			]
+		}
+	}
+}

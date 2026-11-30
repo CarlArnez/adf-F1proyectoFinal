@@ -1,0 +1,103 @@
+{
+	"name": "sql_silver_sprintResults",
+	"properties": {
+		"linkedServiceName": {
+			"referenceName": "sql_dw_f1",
+			"type": "LinkedServiceReference"
+		},
+		"folder": {
+			"name": "Silver"
+		},
+		"annotations": [],
+		"type": "AzureSqlTable",
+		"schema": [
+			{
+				"name": "result_id",
+				"type": "int",
+				"precision": 10
+			},
+			{
+				"name": "race_id",
+				"type": "int",
+				"precision": 10
+			},
+			{
+				"name": "driver_id",
+				"type": "int",
+				"precision": 10
+			},
+			{
+				"name": "constructor_id",
+				"type": "int",
+				"precision": 10
+			},
+			{
+				"name": "car_number",
+				"type": "smallint",
+				"precision": 5
+			},
+			{
+				"name": "grid_position",
+				"type": "smallint",
+				"precision": 5
+			},
+			{
+				"name": "final_position",
+				"type": "smallint",
+				"precision": 5
+			},
+			{
+				"name": "position_text",
+				"type": "varchar"
+			},
+			{
+				"name": "position_order",
+				"type": "smallint",
+				"precision": 5
+			},
+			{
+				"name": "points",
+				"type": "decimal",
+				"precision": 6,
+				"scale": 2
+			},
+			{
+				"name": "laps_completed",
+				"type": "smallint",
+				"precision": 5
+			},
+			{
+				"name": "race_time_str",
+				"type": "varchar"
+			},
+			{
+				"name": "race_time_ms",
+				"type": "bigint",
+				"precision": 19
+			},
+			{
+				"name": "fastest_lap",
+				"type": "smallint",
+				"precision": 5
+			},
+			{
+				"name": "fastest_lap_time_str",
+				"type": "varchar"
+			},
+			{
+				"name": "status_id",
+				"type": "int",
+				"precision": 10
+			},
+			{
+				"name": "_cleaned_at",
+				"type": "datetime2",
+				"scale": 0
+			}
+		],
+		"typeProperties": {
+			"schema": "silver",
+			"table": "sprint_results"
+		}
+	}
+}
