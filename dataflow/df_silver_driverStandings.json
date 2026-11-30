@@ -9,16 +9,51 @@
 			"sources": [
 				{
 					"dataset": {
-						"referenceName": "sql_bronze_driverStandings",
+						"referenceName": "bronze_driverStandings_csv",
 						"type": "DatasetReference"
 					},
 					"name": "source1"
 				}
 			],
-			"sinks": [],
-			"transformations": [],
+			"sinks": [
+				{
+					"dataset": {
+						"referenceName": "sql_silver_driverStandings",
+						"type": "DatasetReference"
+					},
+					"name": "sink1"
+				}
+			],
+			"transformations": [
+				{
+					"name": "derivedColumn1"
+				},
+				{
+					"name": "derivedColumn2"
+				}
+			],
 			"scriptLines": [
 				"source(output(",
+				"          driverStandingsId as string,",
+				"          raceId as string,",
+				"          driverId as string,",
+				"          points as string,",
+				"          position as string,",
+				"          positionText as string,",
+				"          wins as string",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     ignoreNoFilesFound: false) ~> source1",
+				"source1 derive(driverStandingsId = toInteger(trim(driverStandingsId)),",
+				"          raceId = toInteger(trim(raceId)),",
+				"          driverId = toInteger(trim(driverId)),",
+				"          points = iif(isNull(points) || trim(points) == '' || trim(points) == '\\\\N', toDecimal(0, 6, 2), toDecimal(trim(points), 6, 2))) ~> derivedColumn1",
+				"derivedColumn1 derive(wins = iif(isNull(wins) || trim(wins) == '' || trim(wins) == '\\\\N', toShort(0), toShort(trim(wins))),",
+				"          positionText = iif(isNull(positionText) || trim(positionText) == '' || trim(positionText) == '\\\\N', toString(null()), trim(positionText))) ~> derivedColumn2",
+				"derivedColumn2 sink(allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     input(",
 				"          driverStandingsId as string,",
 				"          raceId as string,",
 				"          driverId as string,",
@@ -28,10 +63,14 @@
 				"          wins as string,",
 				"          {_ingested_at} as timestamp",
 				"     ),",
-				"     allowSchemaDrift: true,",
-				"     validateSchema: false,",
-				"     isolationLevel: 'READ_UNCOMMITTED',",
-				"     format: 'table') ~> source1"
+				"     deletable:false,",
+				"     insertable:true,",
+				"     updateable:false,",
+				"     upsertable:false,",
+				"     format: 'table',",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true,",
+				"     errorHandlingOption: 'stopOnFirstError') ~> sink1"
 			]
 		}
 	}

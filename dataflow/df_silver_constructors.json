@@ -9,27 +9,58 @@
 			"sources": [
 				{
 					"dataset": {
-						"referenceName": "sql_bronze_constructors",
+						"referenceName": "bronze_constructors_csv",
 						"type": "DatasetReference"
 					},
 					"name": "source1"
 				}
 			],
-			"sinks": [],
-			"transformations": [],
+			"sinks": [
+				{
+					"dataset": {
+						"referenceName": "sql_silver_constructors",
+						"type": "DatasetReference"
+					},
+					"name": "sink1"
+				}
+			],
+			"transformations": [
+				{
+					"name": "derivedColumn1"
+				}
+			],
 			"scriptLines": [
 				"source(output(",
 				"          constructorId as string,",
 				"          constructorRef as string,",
 				"          name as string,",
 				"          nationality as string,",
-				"          url as string,",
-				"          {_ingested_at} as timestamp",
+				"          url as string",
 				"     ),",
 				"     allowSchemaDrift: true,",
 				"     validateSchema: false,",
-				"     isolationLevel: 'READ_UNCOMMITTED',",
-				"     format: 'table') ~> source1"
+				"     ignoreNoFilesFound: false) ~> source1",
+				"source1 derive(constructorId = toInteger(trim(constructorId)),",
+				"          constructorRef = iif(isNull(constructorRef) || trim(constructorRef) == '' || trim(constructorRef) == '\\\\N', 'unknown', lower(trim(constructorRef))),",
+				"          name = iif(isNull(name) || trim(name) == '' || trim(name) == '\\\\N', 'Unknown Constructor', trim(name)),",
+				"          nationality = iif(isNull(nationality) || trim(nationality) == '' || trim(nationality) == '\\\\N', 'Unknown', initCap(trim(nationality)))) ~> derivedColumn1",
+				"derivedColumn1 sink(allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     input(",
+				"          constructor_id as integer,",
+				"          constructor_ref as string,",
+				"          constructor_name as string,",
+				"          nationality as string,",
+				"          {_cleaned_at} as timestamp",
+				"     ),",
+				"     deletable:false,",
+				"     insertable:true,",
+				"     updateable:false,",
+				"     upsertable:false,",
+				"     format: 'table',",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true,",
+				"     errorHandlingOption: 'stopOnFirstError') ~> sink1"
 			]
 		}
 	}

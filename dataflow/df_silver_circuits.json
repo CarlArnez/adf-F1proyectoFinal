@@ -9,16 +9,55 @@
 			"sources": [
 				{
 					"dataset": {
-						"referenceName": "sql_silver_circuits",
+						"referenceName": "bronze_circuits_csv",
 						"type": "DatasetReference"
 					},
 					"name": "source1"
 				}
 			],
-			"sinks": [],
-			"transformations": [],
+			"sinks": [
+				{
+					"dataset": {
+						"referenceName": "sql_silver_circuits",
+						"type": "DatasetReference"
+					},
+					"name": "sink1"
+				}
+			],
+			"transformations": [
+				{
+					"name": "derivedColumn1"
+				},
+				{
+					"name": "derivedColumn2"
+				}
+			],
 			"scriptLines": [
 				"source(output(",
+				"          circuitId as string,",
+				"          circuitRef as string,",
+				"          name as string,",
+				"          location as string,",
+				"          country as string,",
+				"          lat as string,",
+				"          lng as string,",
+				"          alt as string,",
+				"          url as string",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     ignoreNoFilesFound: false) ~> source1",
+				"source1 derive(circuit_id = toInteger(trim(circuitId)),",
+				"          circuit_ref = iif(isNull(circuitRef) || trim(circuitRef) == '' || trim(circuitRef) == '\\\\N', 'unknown', lower(trim(circuitRef))),",
+				"          circuit_name = iif(isNull(name) || trim(name) == '' || trim(name) == '\\\\N', 'Unknown Circuit', trim(name)),",
+				"          location = iif(isNull(location) || trim(location) == '' || trim(location) == '\\\\N', 'Unknown', initCap(trim(location)))) ~> derivedColumn1",
+				"derivedColumn1 derive(country = iif(isNull(country) || trim(country) == '' || trim(country) == '\\\\N', 'Unknown', initCap(trim(country))),",
+				"          lat = iif(isNull(lat) || trim(lat) == '' || trim(lat) == '\\\\N', toDecimal(null(), 9, 6), toDecimal(trim(lat), 9, 6)),",
+				"          lng = iif(isNull(lng) || trim(lng) == '' || trim(lng) == '\\\\N', toDecimal(null(), 9, 6), toDecimal(trim(lng), 9, 6)),",
+				"          alt = iif(isNull(alt) || trim(alt) == '' || trim(alt) == '\\\\N', toInteger(null()), toInteger(trim(alt)))) ~> derivedColumn2",
+				"derivedColumn2 sink(allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     input(",
 				"          circuit_id as integer,",
 				"          circuit_ref as string,",
 				"          circuit_name as string,",
@@ -29,10 +68,14 @@
 				"          altitude_m as integer,",
 				"          {_cleaned_at} as timestamp",
 				"     ),",
-				"     allowSchemaDrift: true,",
-				"     validateSchema: false,",
-				"     isolationLevel: 'READ_UNCOMMITTED',",
-				"     format: 'table') ~> source1"
+				"     deletable:false,",
+				"     insertable:true,",
+				"     updateable:false,",
+				"     upsertable:false,",
+				"     format: 'table',",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true,",
+				"     errorHandlingOption: 'stopOnFirstError') ~> sink1"
 			]
 		}
 	}

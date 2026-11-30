@@ -9,16 +9,56 @@
 			"sources": [
 				{
 					"dataset": {
-						"referenceName": "sql_silver_qualifying",
+						"referenceName": "bronze_qualifying_csv",
 						"type": "DatasetReference"
 					},
 					"name": "source1"
 				}
 			],
-			"sinks": [],
-			"transformations": [],
+			"sinks": [
+				{
+					"dataset": {
+						"referenceName": "sql_silver_qualifying",
+						"type": "DatasetReference"
+					},
+					"name": "sink1"
+				}
+			],
+			"transformations": [
+				{
+					"name": "derivedColumn1"
+				},
+				{
+					"name": "derivedColumn2"
+				}
+			],
 			"scriptLines": [
 				"source(output(",
+				"          qualifyId as string,",
+				"          raceId as string,",
+				"          driverId as string,",
+				"          constructorId as string,",
+				"          number as string,",
+				"          position as string,",
+				"          q1 as string,",
+				"          q2 as string,",
+				"          q3 as string",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     ignoreNoFilesFound: false) ~> source1",
+				"source1 derive(qualifyId = toInteger(trim(raceId)),",
+				"          raceId = toInteger(trim(raceId)),",
+				"          driverId = toInteger(trim(driverId)),",
+				"          constructorId = ERROR_FUNCTION('')) ~> derivedColumn1",
+				"derivedColumn1 derive(number = iif(isNull(number) || trim(number) == '' || trim(number) == '\\\\N', toShort(null()), toShort(trim(number))),",
+				"          position = iif(isNull(position) || trim(position) == '' || trim(position) == '\\\\N', toShort(null()), toShort(trim(position))),",
+				"          q1 = iif(isNull(q1) || trim(q1) == '' || trim(q1) == '\\\\N', toString(null()), trim(q1)),",
+				"          q2 = iif(isNull(q2) || trim(q2) == '' || trim(q2) == '\\\\N', toString(null()), trim(q2)),",
+				"          q3 = iif(isNull(q3) || trim(q3) == '' || trim(q3) == '\\\\N', toString(null()), trim(q3))) ~> derivedColumn2",
+				"derivedColumn2 sink(allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     input(",
 				"          qualify_id as integer,",
 				"          race_id as integer,",
 				"          driver_id as integer,",
@@ -30,10 +70,14 @@
 				"          q3 as string,",
 				"          {_cleaned_at} as timestamp",
 				"     ),",
-				"     allowSchemaDrift: true,",
-				"     validateSchema: false,",
-				"     isolationLevel: 'READ_UNCOMMITTED',",
-				"     format: 'table') ~> source1"
+				"     deletable:false,",
+				"     insertable:true,",
+				"     updateable:false,",
+				"     upsertable:false,",
+				"     format: 'table',",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true,",
+				"     errorHandlingOption: 'stopOnFirstError') ~> sink1"
 			]
 		}
 	}

@@ -9,16 +9,52 @@
 			"sources": [
 				{
 					"dataset": {
-						"referenceName": "sql_silver_pitStops",
+						"referenceName": "bronze_pitStops_csv",
 						"type": "DatasetReference"
 					},
 					"name": "source1"
 				}
 			],
-			"sinks": [],
-			"transformations": [],
+			"sinks": [
+				{
+					"dataset": {
+						"referenceName": "sql_silver_pitStops",
+						"type": "DatasetReference"
+					},
+					"name": "sink1"
+				}
+			],
+			"transformations": [
+				{
+					"name": "derivedColumn1"
+				},
+				{
+					"name": "derivedColumn2"
+				}
+			],
 			"scriptLines": [
 				"source(output(",
+				"          raceId as string,",
+				"          driverId as string,",
+				"          stop as string,",
+				"          lap as string,",
+				"          time as string,",
+				"          duration as string,",
+				"          milliseconds as string",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     ignoreNoFilesFound: false) ~> source1",
+				"source1 derive(raceId = toInteger(trim(raceId)),",
+				"          driverId = toInteger(trim(driverId)),",
+				"          stop = toShort(trim(stop))) ~> derivedColumn1",
+				"derivedColumn1 derive(lap = iif(isNull(lap) || trim(lap) == '' || trim(lap) == '\\\\N', toShort(1), toShort(trim(lap))),",
+				"          time = iif(isNull(time) || trim(time) == '' || trim(time) == '\\\\N', toString(null()), trim(time)),",
+				"          duration = iif(isNull(duration) || trim(duration) == '' || trim(duration) == '\\\\N', toString(null()), trim(duration)),",
+				"          milliseconds = iif(isNull(milliseconds) || trim(milliseconds) == '' || trim(milliseconds) == '\\\\N', toInteger(null()), toInteger(trim(milliseconds)))) ~> derivedColumn2",
+				"derivedColumn2 sink(allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     input(",
 				"          race_id as integer,",
 				"          driver_id as integer,",
 				"          stop_number as integer,",
@@ -28,10 +64,14 @@
 				"          duration_ms as integer,",
 				"          {_cleaned_at} as timestamp",
 				"     ),",
-				"     allowSchemaDrift: true,",
-				"     validateSchema: false,",
-				"     isolationLevel: 'READ_UNCOMMITTED',",
-				"     format: 'table') ~> source1"
+				"     deletable:false,",
+				"     insertable:true,",
+				"     updateable:false,",
+				"     upsertable:false,",
+				"     format: 'table',",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true,",
+				"     errorHandlingOption: 'stopOnFirstError') ~> sink1"
 			]
 		}
 	}

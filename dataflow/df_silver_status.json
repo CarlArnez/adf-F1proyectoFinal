@@ -9,26 +9,54 @@
 			"sources": [
 				{
 					"dataset": {
-						"referenceName": "sql_silver_status",
+						"referenceName": "bronze_status_csv",
 						"type": "DatasetReference"
 					},
 					"name": "source1"
 				}
 			],
-			"sinks": [],
-			"transformations": [],
+			"sinks": [
+				{
+					"dataset": {
+						"referenceName": "sql_silver_status",
+						"type": "DatasetReference"
+					},
+					"name": "sink1"
+				}
+			],
+			"transformations": [
+				{
+					"name": "derivedColumn1"
+				}
+			],
 			"scriptLines": [
 				"source(output(",
+				"          statusId as string,",
+				"          status as string",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     ignoreNoFilesFound: false) ~> source1",
+				"source1 derive(statusId = toInteger(trim(statusId)),",
+				"          status_description = iif(isNull(status) || trim(status) == '' || trim(status) == '\\\\N', 'Unknown', trim(status)),",
+				"          is_finished_flag = iif(trim(status) == 'Finished' || like(trim(status), '+% Lap%'), true(), false())) ~> derivedColumn1",
+				"derivedColumn1 sink(allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     input(",
 				"          status_id as integer,",
 				"          status_description as string,",
 				"          status_category as string,",
 				"          is_finished_flag as boolean,",
 				"          {_cleaned_at} as timestamp",
 				"     ),",
-				"     allowSchemaDrift: true,",
-				"     validateSchema: false,",
-				"     isolationLevel: 'READ_UNCOMMITTED',",
-				"     format: 'table') ~> source1"
+				"     deletable:false,",
+				"     insertable:true,",
+				"     updateable:false,",
+				"     upsertable:false,",
+				"     format: 'table',",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true,",
+				"     errorHandlingOption: 'stopOnFirstError') ~> sink1"
 			]
 		}
 	}

@@ -9,27 +9,60 @@
 			"sources": [
 				{
 					"dataset": {
-						"referenceName": "sql_bronze_constructorsResults",
+						"referenceName": "bronze_constructor_results_csv",
 						"type": "DatasetReference"
 					},
 					"name": "source1"
 				}
 			],
-			"sinks": [],
-			"transformations": [],
+			"sinks": [
+				{
+					"dataset": {
+						"referenceName": "sql_silver_constructorsResults",
+						"type": "DatasetReference"
+					},
+					"name": "sink1"
+				}
+			],
+			"transformations": [
+				{
+					"name": "derivedColumn1"
+				}
+			],
 			"scriptLines": [
 				"source(output(",
 				"          constructorResultsId as string,",
 				"          raceId as string,",
 				"          constructorId as string,",
 				"          points as string,",
-				"          status as string,",
-				"          {_ingested_at} as timestamp",
+				"          status as string",
 				"     ),",
 				"     allowSchemaDrift: true,",
 				"     validateSchema: false,",
-				"     isolationLevel: 'READ_UNCOMMITTED',",
-				"     format: 'table') ~> source1"
+				"     ignoreNoFilesFound: false) ~> source1",
+				"source1 derive(constructorResultsId = toInteger(trim(constructorResultsId)),",
+				"          raceId = toInteger(trim(raceId)),",
+				"          constructorId = toInteger(trim(constructorId)),",
+				"          points = iif(isNull(points) || trim(points) == '' || trim(points) == '\\\\N', toDecimal(0, 6, 2), toDecimal(trim(points), 6, 2)),",
+				"          status = iif(isNull(status) || trim(status) == '' || trim(status) == '\\\\N', toString(null()), trim(status))) ~> derivedColumn1",
+				"derivedColumn1 sink(allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     input(",
+				"          constructor_results_id as integer,",
+				"          race_id as integer,",
+				"          constructor_id as integer,",
+				"          points as decimal(6,2),",
+				"          status as string,",
+				"          {_cleaned_at} as timestamp",
+				"     ),",
+				"     deletable:false,",
+				"     insertable:true,",
+				"     updateable:false,",
+				"     upsertable:false,",
+				"     format: 'table',",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true,",
+				"     errorHandlingOption: 'stopOnFirstError') ~> sink1"
 			]
 		}
 	}

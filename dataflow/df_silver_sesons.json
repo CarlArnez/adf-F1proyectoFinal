@@ -9,7 +9,7 @@
 			"sources": [
 				{
 					"dataset": {
-						"referenceName": "sql_silver_sesons",
+						"referenceName": "bronze_sesons_csv",
 						"type": "DatasetReference"
 					},
 					"name": "source1"
@@ -19,13 +19,12 @@
 			"transformations": [],
 			"scriptLines": [
 				"source(output(",
-				"          season_year as integer,",
-				"          {_cleaned_at} as timestamp",
+				"          year as string,",
+				"          url as string",
 				"     ),",
 				"     allowSchemaDrift: true,",
 				"     validateSchema: false,",
-				"     isolationLevel: 'READ_UNCOMMITTED',",
-				"     format: 'table') ~> source1"
+				"     ignoreNoFilesFound: false) ~> source1"
 			]
 		}
 	}

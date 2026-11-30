@@ -9,34 +9,46 @@
 			"sources": [
 				{
 					"dataset": {
-						"referenceName": "sql_silver_races",
+						"referenceName": "bronze_races_csv",
 						"type": "DatasetReference"
 					},
 					"name": "source1"
 				}
 			],
 			"sinks": [],
-			"transformations": [],
+			"transformations": [
+				{
+					"name": "derivedColumn1"
+				}
+			],
 			"scriptLines": [
 				"source(output(",
-				"          race_id as integer,",
-				"          season_year as integer,",
-				"          round_number as integer,",
-				"          circuit_id as integer,",
-				"          race_name as string,",
-				"          race_date as date,",
-				"          race_time_utc as timestamp,",
-				"          fp1_date as date,",
-				"          fp2_date as date,",
-				"          fp3_date as date,",
-				"          quali_date as date,",
-				"          sprint_date as date,",
-				"          {_cleaned_at} as timestamp",
+				"          raceId as string,",
+				"          year as string,",
+				"          round as string,",
+				"          circuitId as string,",
+				"          name as string,",
+				"          date as string,",
+				"          time as string,",
+				"          url as string,",
+				"          fp1_date as string,",
+				"          fp1_time as string,",
+				"          fp2_date as string,",
+				"          fp2_time as string,",
+				"          fp3_date as string,",
+				"          fp3_time as string,",
+				"          quali_date as string,",
+				"          quali_time as string,",
+				"          sprint_date as string,",
+				"          sprint_time as string",
 				"     ),",
 				"     allowSchemaDrift: true,",
 				"     validateSchema: false,",
-				"     isolationLevel: 'READ_UNCOMMITTED',",
-				"     format: 'table') ~> source1"
+				"     ignoreNoFilesFound: false) ~> source1",
+				"source1 derive(raceId = toInteger(trim(raceId)),",
+				"          year = toShort(trim(year)),",
+				"          round = toShort(trim(round)),",
+				"          circuitId = toInteger(trim(circuitId))) ~> derivedColumn1"
 			]
 		}
 	}
