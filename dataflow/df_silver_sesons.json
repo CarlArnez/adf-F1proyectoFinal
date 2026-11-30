@@ -15,8 +15,20 @@
 					"name": "source1"
 				}
 			],
-			"sinks": [],
-			"transformations": [],
+			"sinks": [
+				{
+					"dataset": {
+						"referenceName": "sql_silver_sesons",
+						"type": "DatasetReference"
+					},
+					"name": "sink1"
+				}
+			],
+			"transformations": [
+				{
+					"name": "derivedColumn1"
+				}
+			],
 			"scriptLines": [
 				"source(output(",
 				"          year as string,",
@@ -24,7 +36,25 @@
 				"     ),",
 				"     allowSchemaDrift: true,",
 				"     validateSchema: false,",
-				"     ignoreNoFilesFound: false) ~> source1"
+				"     ignoreNoFilesFound: false) ~> source1",
+				"source1 derive(year = toShort(trim(year)),",
+				"          url = iif(isNull(url) || trim(url) == '' || trim(url) == '\\\\N', toString(null()), trim(url)),",
+				"          decade = concat(toString(toInteger(floor(toInteger(trim(year)) / 10) * 10)), 's'),",
+				"          era = case(toInteger(trim(year)) < 1966, '1.5L / Front-Engine Era (1950-1965)', toInteger(trim(year)) <= 1982, '3.0L / Ground Effect Era (1966-1982)', toInteger(trim(year)) <= 1988, 'Turbo Era (1983-1988)', toInteger(trim(year)) <= 2005, 'V10 / Naturally Aspirated Era (1989-2005)', toInteger(trim(year)) <= 2013, 'V8 Era (2006-2013)', 'Turbo-Hybrid Era (2014-Present)')) ~> derivedColumn1",
+				"derivedColumn1 sink(allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     input(",
+				"          season_year as integer,",
+				"          {_cleaned_at} as timestamp",
+				"     ),",
+				"     deletable:false,",
+				"     insertable:true,",
+				"     updateable:false,",
+				"     upsertable:false,",
+				"     format: 'table',",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true,",
+				"     errorHandlingOption: 'stopOnFirstError') ~> sink1"
 			]
 		}
 	}

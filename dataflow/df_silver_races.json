@@ -15,10 +15,27 @@
 					"name": "source1"
 				}
 			],
-			"sinks": [],
+			"sinks": [
+				{
+					"dataset": {
+						"referenceName": "sql_silver_races",
+						"type": "DatasetReference"
+					},
+					"name": "sink1"
+				}
+			],
 			"transformations": [
 				{
 					"name": "derivedColumn1"
+				},
+				{
+					"name": "derivedColumn2"
+				},
+				{
+					"name": "derivedColumn3"
+				},
+				{
+					"name": "derivedColumn4"
 				}
 			],
 			"scriptLines": [
@@ -48,7 +65,45 @@
 				"source1 derive(raceId = toInteger(trim(raceId)),",
 				"          year = toShort(trim(year)),",
 				"          round = toShort(trim(round)),",
-				"          circuitId = toInteger(trim(circuitId))) ~> derivedColumn1"
+				"          circuitId = toInteger(trim(circuitId))) ~> derivedColumn1",
+				"derivedColumn1 derive(name = iif(isNull(name) || trim(name) == '' || trim(name) == '\\\\N', 'Unknown Grand Prix', trim(name)),",
+				"          date = coalesce(toDate(trim(date), 'yyyy-MM-dd'), toDate(trim(date), 'dd/MM/yyyy'), toDate(trim(date), 'MM-dd-yyyy'), toDate(trim(date), 'dd-MMM-yyyy'), toDate(trim(date), 'yyyy/MM/dd')),",
+				"          time = iif(isNull(time) || trim(time) == '' || trim(time) == '\\\\N', toString(null()), trim(time))) ~> derivedColumn2",
+				"derivedColumn2 derive(fp2_date = iif(isNull(fp2_date) || trim(fp2_date) == '' || trim(fp2_date) == '\\\\N', toDate(null()), toDate(trim(fp2_date), 'yyyy-MM-dd')),",
+				"          fp2_time = iif(isNull(fp2_time) || trim(fp2_time) == '' || trim(fp2_time) == '\\\\N', toString(null()), trim(fp2_time)),",
+				"          fp3_date = iif(isNull(fp3_date) || trim(fp3_date) == '' || trim(fp3_date) == '\\\\N', toDate(null()), toDate(trim(fp3_date), 'yyyy-MM-dd')),",
+				"          fp3_time = iif(isNull(fp3_time) || trim(fp3_time) == '' || trim(fp3_time) == '\\\\N', toString(null()), trim(fp3_time)),",
+				"          fp1_date = iif(isNull(fp1_date) || trim(fp1_date) == '' || trim(fp1_date) == '\\\\N', toDate(null()), toDate(trim(fp1_date), 'yyyy-MM-dd')),",
+				"          fp1_time = iif(isNull(fp1_time) || trim(fp1_time) == '' || trim(fp1_time) == '\\\\N', toString(null()), trim(fp1_time))) ~> derivedColumn3",
+				"derivedColumn3 derive(quali_date = iif(isNull(quali_date) || trim(quali_date) == '' || trim(quali_date) == '\\\\N', toDate(null()), toDate(trim(quali_date), 'yyyy-MM-dd')),",
+				"          quali_time = iif(isNull(quali_time) || trim(quali_time) == '' || trim(quali_time) == '\\\\N', toString(null()), trim(quali_time)),",
+				"          sprint_date = iif(isNull(sprint_date) || trim(sprint_date) == '' || trim(sprint_date) == '\\\\N', toDate(null()), toDate(trim(sprint_date), 'yyyy-MM-dd')),",
+				"          sprint_time = iif(isNull(sprint_time) || trim(sprint_time) == '' || trim(sprint_time) == '\\\\N', toString(null()), trim(sprint_time))) ~> derivedColumn4",
+				"derivedColumn4 sink(allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     input(",
+				"          race_id as integer,",
+				"          season_year as integer,",
+				"          round_number as integer,",
+				"          circuit_id as integer,",
+				"          race_name as string,",
+				"          race_date as date,",
+				"          race_time_utc as timestamp,",
+				"          fp1_date as date,",
+				"          fp2_date as date,",
+				"          fp3_date as date,",
+				"          quali_date as date,",
+				"          sprint_date as date,",
+				"          {_cleaned_at} as timestamp",
+				"     ),",
+				"     deletable:false,",
+				"     insertable:true,",
+				"     updateable:false,",
+				"     upsertable:false,",
+				"     format: 'table',",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true,",
+				"     errorHandlingOption: 'stopOnFirstError') ~> sink1"
 			]
 		}
 	}
