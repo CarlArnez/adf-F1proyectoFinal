@@ -10,7 +10,7 @@
 	"location": "canadacentral",
 	"identity": {
 		"type": "SystemAssigned",
-		"principalId": "4664d08e-c897-4a6b-a9ef-61ad709c1896",
+		"principalId": "1ea3d4e0-ce29-4317-9cb8-445d3993f1de",
 		"tenantId": "cc28633f-12b8-46cb-bc15-951dae239b4d"
 	}
 }
