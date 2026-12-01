@@ -33,9 +33,6 @@
 				},
 				{
 					"name": "derivedColumn3"
-				},
-				{
-					"name": "derivedColumn4"
 				}
 			],
 			"scriptLines": [
@@ -68,18 +65,18 @@
 				"          circuitId = toInteger(trim(circuitId))) ~> derivedColumn1",
 				"derivedColumn1 derive(name = iif(isNull(name) || trim(name) == '' || trim(name) == '\\\\N', 'Unknown Grand Prix', trim(name)),",
 				"          date = coalesce(toDate(trim(date), 'yyyy-MM-dd'), toDate(trim(date), 'dd/MM/yyyy'), toDate(trim(date), 'MM-dd-yyyy'), toDate(trim(date), 'dd-MMM-yyyy'), toDate(trim(date), 'yyyy/MM/dd')),",
-				"          time = iif(isNull(time) || trim(time) == '' || trim(time) == '\\\\N', toString(null()), trim(time))) ~> derivedColumn2",
-				"derivedColumn2 derive(fp2_date = iif(isNull(fp2_date) || trim(fp2_date) == '' || trim(fp2_date) == '\\\\N', toDate(null()), toDate(trim(fp2_date), 'yyyy-MM-dd')),",
+				"          time = iif(isNull(time) || trim(time) == '' || trim(time) == '\\\\N', toTimestamp(null()), toTimestamp(concat('1970-01-01 ', trim(time)), 'yyyy-MM-dd HH:mm:ss'))) ~> derivedColumn2",
+				"derivedColumn2 derive(fp1_date = iif(isNull(fp1_date) || trim(fp1_date) == '' || trim(fp1_date) == '\\\\N', toDate(null()), toDate(trim(fp1_date), 'yyyy-MM-dd')),",
+				"          fp1_time = iif(isNull(fp1_time) || trim(fp1_time) == '' || trim(fp1_time) == '\\\\N', toString(null()), trim(fp1_time)),",
+				"          fp2_date = iif(isNull(fp2_date) || trim(fp2_date) == '' || trim(fp2_date) == '\\\\N', toDate(null()), toDate(trim(fp2_date), 'yyyy-MM-dd')),",
 				"          fp2_time = iif(isNull(fp2_time) || trim(fp2_time) == '' || trim(fp2_time) == '\\\\N', toString(null()), trim(fp2_time)),",
 				"          fp3_date = iif(isNull(fp3_date) || trim(fp3_date) == '' || trim(fp3_date) == '\\\\N', toDate(null()), toDate(trim(fp3_date), 'yyyy-MM-dd')),",
 				"          fp3_time = iif(isNull(fp3_time) || trim(fp3_time) == '' || trim(fp3_time) == '\\\\N', toString(null()), trim(fp3_time)),",
-				"          fp1_date = iif(isNull(fp1_date) || trim(fp1_date) == '' || trim(fp1_date) == '\\\\N', toDate(null()), toDate(trim(fp1_date), 'yyyy-MM-dd')),",
-				"          fp1_time = iif(isNull(fp1_time) || trim(fp1_time) == '' || trim(fp1_time) == '\\\\N', toString(null()), trim(fp1_time))) ~> derivedColumn3",
-				"derivedColumn3 derive(quali_date = iif(isNull(quali_date) || trim(quali_date) == '' || trim(quali_date) == '\\\\N', toDate(null()), toDate(trim(quali_date), 'yyyy-MM-dd')),",
-				"          quali_time = iif(isNull(quali_time) || trim(quali_time) == '' || trim(quali_time) == '\\\\N', toString(null()), trim(quali_time)),",
+				"          quali_date = iif(isNull(quali_date) || trim(quali_date) == '' || trim(quali_date) == '\\\\N', toDate(null()), toDate(trim(quali_date), 'yyyy-MM-dd')),",
 				"          sprint_date = iif(isNull(sprint_date) || trim(sprint_date) == '' || trim(sprint_date) == '\\\\N', toDate(null()), toDate(trim(sprint_date), 'yyyy-MM-dd')),",
-				"          sprint_time = iif(isNull(sprint_time) || trim(sprint_time) == '' || trim(sprint_time) == '\\\\N', toString(null()), trim(sprint_time))) ~> derivedColumn4",
-				"derivedColumn4 sink(allowSchemaDrift: true,",
+				"          quali_time = iif(isNull(quali_time) || trim(quali_time) == '' || trim(quali_time) == '\\\\N', toString(null()), trim(quali_time)),",
+				"          sprint_time = iif(isNull(sprint_time) || trim(sprint_time) == '' || trim(sprint_time) == '\\\\N', toString(null()), trim(sprint_time))) ~> derivedColumn3",
+				"derivedColumn3 sink(allowSchemaDrift: true,",
 				"     validateSchema: false,",
 				"     input(",
 				"          race_id as integer,",
@@ -103,7 +100,21 @@
 				"     format: 'table',",
 				"     skipDuplicateMapInputs: true,",
 				"     skipDuplicateMapOutputs: true,",
-				"     errorHandlingOption: 'stopOnFirstError') ~> sink1"
+				"     errorHandlingOption: 'stopOnFirstError',",
+				"     mapColumn(",
+				"          race_id = raceId,",
+				"          season_year = year,",
+				"          round_number = round,",
+				"          circuit_id = circuitId,",
+				"          race_name = name,",
+				"          race_date = date,",
+				"          race_time_utc = time,",
+				"          fp1_date,",
+				"          fp2_date,",
+				"          fp3_date,",
+				"          quali_date,",
+				"          sprint_date",
+				"     )) ~> sink1"
 			]
 		}
 	}

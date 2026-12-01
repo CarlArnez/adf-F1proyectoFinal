@@ -50,7 +50,7 @@
 				"source1 derive(qualifyId = toInteger(trim(raceId)),",
 				"          raceId = toInteger(trim(raceId)),",
 				"          driverId = toInteger(trim(driverId)),",
-				"          constructorId = ERROR_FUNCTION('')) ~> derivedColumn1",
+				"          constructorId = toInteger(trim(constructorId))) ~> derivedColumn1",
 				"derivedColumn1 derive(number = iif(isNull(number) || trim(number) == '' || trim(number) == '\\\\N', toShort(null()), toShort(trim(number))),",
 				"          position = iif(isNull(position) || trim(position) == '' || trim(position) == '\\\\N', toShort(null()), toShort(trim(position))),",
 				"          q1 = iif(isNull(q1) || trim(q1) == '' || trim(q1) == '\\\\N', toString(null()), trim(q1)),",
@@ -77,7 +77,18 @@
 				"     format: 'table',",
 				"     skipDuplicateMapInputs: true,",
 				"     skipDuplicateMapOutputs: true,",
-				"     errorHandlingOption: 'stopOnFirstError') ~> sink1"
+				"     errorHandlingOption: 'stopOnFirstError',",
+				"     mapColumn(",
+				"          qualify_id = qualifyId,",
+				"          race_id = raceId,",
+				"          driver_id = driverId,",
+				"          constructor_id = constructorId,",
+				"          car_number = number,",
+				"          position,",
+				"          q1,",
+				"          q2,",
+				"          q3",
+				"     )) ~> sink1"
 			]
 		}
 	}
