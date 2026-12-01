@@ -40,7 +40,7 @@
 				"source1 derive(statusId = toInteger(trim(statusId)),",
 				"          status_description = iif(isNull(status) || trim(status) == '' || trim(status) == '\\\\N', 'Unknown', trim(status)),",
 				"          is_finished_flag = iif(trim(status) == 'Finished' || like(trim(status), '+% Lap%'), true(), false()),",
-				"          status_category = iif(lower(trim(status)) == 'finished' || startsWith(trim(status), '+'), 'Finished', iif(like(lower(trim(status)), '%accident%') || like(lower(trim(status)), '%collision%') || like(lower(trim(status)), '%spun%'), 'Accident/Collision', iif(like(lower(trim(status)), '%disqualified%') || like(lower(trim(status)), '%excluded%') || like(lower(trim(status)), '%withdrew%'), 'Disqualified/Withdrew', 'Mechanical/Other')))) ~> derivedColumn1",
+				"          status_category = coalesce(iif(lower(trim(toString(status))) == 'finished' || startsWith(trim(toString(status)), '+'), 'Finished', iif(like(lower(trim(toString(status))), '%accident%') || like(lower(trim(toString(status))), '%collision%') || like(lower(trim(toString(status))), '%spun%'), 'Accident/Collision', iif(like(lower(trim(toString(status))), '%disqualified%') || like(lower(trim(toString(status))), '%excluded%') || like(lower(trim(toString(status))), '%withdrew%'), 'Disqualified/Withdrew', 'Mechanical/Other'))), 'Mechanical/Other')) ~> derivedColumn1",
 				"derivedColumn1 sink(allowSchemaDrift: true,",
 				"     validateSchema: false,",
 				"     input(",
@@ -61,8 +61,8 @@
 				"     mapColumn(",
 				"          status_id = statusId,",
 				"          status_description,",
-				"          status_category = status_description,",
-				"          is_finished_flag",
+				"          is_finished_flag,",
+				"          status_category",
 				"     )) ~> sink1"
 			]
 		}

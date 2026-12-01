@@ -18,7 +18,7 @@
 			"sinks": [
 				{
 					"dataset": {
-						"referenceName": "sql_silver_drivers",
+						"referenceName": "sql_bronze_drivers",
 						"type": "DatasetReference"
 					},
 					"name": "sink1"
@@ -50,7 +50,7 @@
 				"     allowSchemaDrift: true,",
 				"     validateSchema: false,",
 				"     ignoreNoFilesFound: false) ~> source1",
-				"source1 derive(driverId = toInteger(trim(driverId)),",
+				"source1 derive(driverId = toInteger(trim(toString(driverId))),",
 				"          driverRef = iif(isNull(driverRef) || trim(driverRef) == '' || trim(driverRef) == '\\\\N', 'unknown', lower(trim(driverRef))),",
 				"          number = iif(isNull(number) || trim(number) == '' || trim(number) == '\\\\N', toShort(null()), toShort(trim(number))),",
 				"          code = iif(isNull(code) || trim(code) == '' || trim(code) == '\\\\N', toString(null()), upper(left(trim(code), 3)))) ~> derivedColumn1",
