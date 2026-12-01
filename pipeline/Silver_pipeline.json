@@ -173,14 +173,7 @@
 			{
 				"name": "df_silver_results",
 				"type": "ExecuteDataFlow",
-				"dependsOn": [
-					{
-						"activity": "df_silver_races",
-						"dependencyConditions": [
-							"Succeeded"
-						]
-					}
-				],
+				"dependsOn": [],
 				"policy": {
 					"timeout": "0.12:00:00",
 					"retry": 0,

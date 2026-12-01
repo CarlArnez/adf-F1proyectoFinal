@@ -30,6 +30,9 @@
 				},
 				{
 					"name": "derivedColumn2"
+				},
+				{
+					"name": "filter1"
 				}
 			],
 			"scriptLines": [
@@ -56,7 +59,8 @@
 				"          dob = coalesce(toDate(trim(dob), 'yyyy-MM-dd'), toDate(trim(dob), 'yyyy/MM/dd'), toDate(trim(dob), 'dd-MMM-yyyy'), toDate(trim(dob), 'MM-dd-yyyy'), toDate(trim(dob), 'dd/MM/yyyy')),",
 				"          nationality = iif(isNull(nationality) || trim(nationality) == '' || trim(nationality) == '\\\\N', 'Unknown', initCap(trim(nationality))),",
 				"          full_name = concat(initCap(trim(forename)), ' ', initCap(trim(surname)))) ~> derivedColumn2",
-				"derivedColumn2 sink(allowSchemaDrift: true,",
+				"derivedColumn2 filter(!isNull(driverId) && trim(toString(driverId)) != '' && trim(toString(driverId)) != '\\\\N') ~> filter1",
+				"filter1 sink(allowSchemaDrift: true,",
 				"     validateSchema: false,",
 				"     input(",
 				"          driverId as string,",
