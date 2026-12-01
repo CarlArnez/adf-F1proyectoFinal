@@ -30,6 +30,9 @@
 				},
 				{
 					"name": "derivedColumn2"
+				},
+				{
+					"name": "filter1"
 				}
 			],
 			"scriptLines": [
@@ -51,7 +54,8 @@
 				"          points = iif(isNull(points) || trim(points) == '' || trim(points) == '\\\\N', toDecimal(0, 6, 2), toDecimal(trim(points), 6, 2))) ~> derivedColumn1",
 				"derivedColumn1 derive(wins = iif(isNull(wins) || trim(wins) == '' || trim(wins) == '\\\\N', toShort(0), toShort(trim(wins))),",
 				"          positionText = iif(isNull(positionText) || trim(positionText) == '' || trim(positionText) == '\\\\N', toString(null()), trim(positionText))) ~> derivedColumn2",
-				"derivedColumn2 sink(allowSchemaDrift: true,",
+				"derivedColumn2 filter(!isNull(driverStandingsId) && trim(toString(driverStandingsId)) != '' && trim(toString(driverStandingsId)) != '\\\\N') ~> filter1",
+				"filter1 sink(allowSchemaDrift: true,",
 				"     validateSchema: false,",
 				"     input(",
 				"          driverStandingsId as string,",
