@@ -48,7 +48,7 @@
 				"     allowSchemaDrift: true,",
 				"     validateSchema: false,",
 				"     ignoreNoFilesFound: false) ~> source1",
-				"source1 derive(driverStandingsId = toInteger(trim(driverStandingsId)),",
+				"source1 derive(driverStandingsId = toInteger(trim(toString(driverStandingsId))),",
 				"          raceId = toInteger(trim(raceId)),",
 				"          driverId = toInteger(trim(driverId)),",
 				"          points = iif(isNull(points) || trim(points) == '' || trim(points) == '\\\\N', toDecimal(0, 6, 2), toDecimal(trim(points), 6, 2))) ~> derivedColumn1",
