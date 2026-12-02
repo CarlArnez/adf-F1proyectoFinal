@@ -18,7 +18,7 @@
 			"sinks": [
 				{
 					"dataset": {
-						"referenceName": "sql_bronze_drivers",
+						"referenceName": "sql_silver_drivers",
 						"type": "DatasetReference"
 					},
 					"name": "sink1"
@@ -33,6 +33,9 @@
 				},
 				{
 					"name": "filter1"
+				},
+				{
+					"name": "aggregate1"
 				}
 			],
 			"scriptLines": [
@@ -60,38 +63,41 @@
 				"          nationality = iif(isNull(nationality) || trim(nationality) == '' || trim(nationality) == '\\\\N', 'Unknown', initCap(trim(nationality))),",
 				"          full_name = concat(initCap(trim(forename)), ' ', initCap(trim(surname)))) ~> derivedColumn2",
 				"derivedColumn2 filter(!isNull(driverId) && trim(toString(driverId)) != '' && trim(toString(driverId)) != '\\\\N') ~> filter1",
-				"filter1 sink(allowSchemaDrift: true,",
+				"filter1 aggregate(groupBy(driverId),",
+				"     each(match(name != 'driverId'), $$ = first($$))) ~> aggregate1",
+				"aggregate1 sink(allowSchemaDrift: true,",
 				"     validateSchema: false,",
 				"     input(",
-				"          driverId as string,",
-				"          driverRef as string,",
-				"          number as string,",
-				"          code as string,",
+				"          driver_id as integer,",
+				"          driver_ref as string,",
+				"          permanent_number as integer,",
+				"          driver_code as string,",
 				"          forename as string,",
 				"          surname as string,",
-				"          dob as string,",
+				"          full_name as string,",
+				"          dob as date,",
 				"          nationality as string,",
-				"          url as string,",
-				"          {_ingested_at} as timestamp",
+				"          {_cleaned_at} as timestamp",
 				"     ),",
 				"     deletable:false,",
 				"     insertable:true,",
 				"     updateable:false,",
 				"     upsertable:false,",
+				"     truncate:true,",
 				"     format: 'table',",
 				"     skipDuplicateMapInputs: true,",
 				"     skipDuplicateMapOutputs: true,",
 				"     errorHandlingOption: 'stopOnFirstError',",
 				"     mapColumn(",
-				"          driverId,",
-				"          driverRef,",
-				"          number,",
-				"          code,",
+				"          driver_id = driverId,",
+				"          driver_ref = driverRef,",
+				"          permanent_number = number,",
+				"          driver_code = code,",
 				"          forename,",
 				"          surname,",
+				"          full_name,",
 				"          dob,",
-				"          nationality,",
-				"          url",
+				"          nationality",
 				"     )) ~> sink1"
 			]
 		}

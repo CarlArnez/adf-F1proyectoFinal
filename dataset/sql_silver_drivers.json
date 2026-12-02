@@ -12,20 +12,22 @@
 		"type": "AzureSqlTable",
 		"schema": [
 			{
-				"name": "driverId",
+				"name": "driver_id",
+				"type": "int",
+				"precision": 10
+			},
+			{
+				"name": "driver_ref",
 				"type": "varchar"
 			},
 			{
-				"name": "driverRef",
-				"type": "varchar"
+				"name": "permanent_number",
+				"type": "smallint",
+				"precision": 5
 			},
 			{
-				"name": "number",
-				"type": "varchar"
-			},
-			{
-				"name": "code",
-				"type": "varchar"
+				"name": "driver_code",
+				"type": "char"
 			},
 			{
 				"name": "forename",
@@ -36,19 +38,19 @@
 				"type": "varchar"
 			},
 			{
-				"name": "dob",
+				"name": "full_name",
 				"type": "varchar"
+			},
+			{
+				"name": "dob",
+				"type": "date"
 			},
 			{
 				"name": "nationality",
 				"type": "varchar"
 			},
 			{
-				"name": "url",
-				"type": "varchar"
-			},
-			{
-				"name": "_ingested_at",
+				"name": "_cleaned_at",
 				"type": "datetime2",
 				"scale": 0
 			}

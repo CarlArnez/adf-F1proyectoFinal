@@ -52,7 +52,7 @@
 				"          driverId = toInteger(trim(driverId)),",
 				"          stop = toShort(trim(stop))) ~> derivedColumn1",
 				"derivedColumn1 derive(lap = iif(isNull(lap) || trim(lap) == '' || trim(lap) == '\\\\N', toShort(1), toShort(trim(lap))),",
-				"          time = iif(isNull(time) || trim(time) == '' || trim(time) == '\\\\N', toString(null()), trim(time)),",
+				"          time = iif(isNull(time) || trim(toString(time)) == '' || trim(toString(time)) == '\\\\N', toTimestamp(null()), toTimestamp(trim(toString(time)), 'HH:mm:ss')),",
 				"          duration = iif(isNull(duration) || trim(duration) == '' || trim(duration) == '\\\\N', toString(null()), trim(duration)),",
 				"          milliseconds = iif(isNull(milliseconds) || trim(milliseconds) == '' || trim(milliseconds) == '\\\\N', toInteger(null()), toInteger(trim(milliseconds)))) ~> derivedColumn2",
 				"derivedColumn2 aggregate(groupBy(raceId,",
@@ -84,7 +84,8 @@
 				"          race_id = raceId,",
 				"          driver_id = driverId,",
 				"          stop_number = stop,",
-				"          lap_number = stop,",
+				"          lap_number = lap,",
+				"          pit_time = time,",
 				"          duration_str = duration,",
 				"          duration_ms = milliseconds",
 				"     )) ~> sink1"
