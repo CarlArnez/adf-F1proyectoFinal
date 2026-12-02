@@ -30,6 +30,9 @@
 				},
 				{
 					"name": "derivedColumn2"
+				},
+				{
+					"name": "aggregate1"
 				}
 			],
 			"scriptLines": [
@@ -56,7 +59,9 @@
 				"          q1 = iif(isNull(q1) || trim(q1) == '' || trim(q1) == '\\\\N', toString(null()), trim(q1)),",
 				"          q2 = iif(isNull(q2) || trim(q2) == '' || trim(q2) == '\\\\N', toString(null()), trim(q2)),",
 				"          q3 = iif(isNull(q3) || trim(q3) == '' || trim(q3) == '\\\\N', toString(null()), trim(q3))) ~> derivedColumn2",
-				"derivedColumn2 sink(allowSchemaDrift: true,",
+				"derivedColumn2 aggregate(groupBy(qualifyId),",
+				"     each(match(name != 'qualifyId'), $$ = first($$))) ~> aggregate1",
+				"aggregate1 sink(allowSchemaDrift: true,",
 				"     validateSchema: false,",
 				"     input(",
 				"          qualify_id as integer,",

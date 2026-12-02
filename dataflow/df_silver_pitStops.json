@@ -30,6 +30,9 @@
 				},
 				{
 					"name": "derivedColumn2"
+				},
+				{
+					"name": "aggregate1"
 				}
 			],
 			"scriptLines": [
@@ -52,7 +55,11 @@
 				"          time = iif(isNull(time) || trim(time) == '' || trim(time) == '\\\\N', toString(null()), trim(time)),",
 				"          duration = iif(isNull(duration) || trim(duration) == '' || trim(duration) == '\\\\N', toString(null()), trim(duration)),",
 				"          milliseconds = iif(isNull(milliseconds) || trim(milliseconds) == '' || trim(milliseconds) == '\\\\N', toInteger(null()), toInteger(trim(milliseconds)))) ~> derivedColumn2",
-				"derivedColumn2 sink(allowSchemaDrift: true,",
+				"derivedColumn2 aggregate(groupBy(raceId,",
+				"          driverId,",
+				"          stop),",
+				"     each(match(name != 'raceId' && name != 'driverId' && name != 'stop'), $$ = first($$))) ~> aggregate1",
+				"aggregate1 sink(allowSchemaDrift: true,",
 				"     validateSchema: false,",
 				"     input(",
 				"          race_id as integer,",
@@ -77,7 +84,7 @@
 				"          race_id = raceId,",
 				"          driver_id = driverId,",
 				"          stop_number = stop,",
-				"          lap_number = lap,",
+				"          lap_number = stop,",
 				"          duration_str = duration,",
 				"          duration_ms = milliseconds",
 				"     )) ~> sink1"

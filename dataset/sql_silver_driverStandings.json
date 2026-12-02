@@ -12,35 +12,42 @@
 		"type": "AzureSqlTable",
 		"schema": [
 			{
-				"name": "driverStandingsId",
-				"type": "varchar"
+				"name": "driver_standings_id",
+				"type": "int",
+				"precision": 10
 			},
 			{
-				"name": "raceId",
-				"type": "varchar"
+				"name": "race_id",
+				"type": "int",
+				"precision": 10
 			},
 			{
-				"name": "driverId",
-				"type": "varchar"
+				"name": "driver_id",
+				"type": "int",
+				"precision": 10
 			},
 			{
 				"name": "points",
-				"type": "varchar"
+				"type": "decimal",
+				"precision": 6,
+				"scale": 2
 			},
 			{
 				"name": "position",
-				"type": "varchar"
+				"type": "smallint",
+				"precision": 5
 			},
 			{
-				"name": "positionText",
+				"name": "position_text",
 				"type": "varchar"
 			},
 			{
 				"name": "wins",
-				"type": "varchar"
+				"type": "smallint",
+				"precision": 5
 			},
 			{
-				"name": "_ingested_at",
+				"name": "_cleaned_at",
 				"type": "datetime2",
 				"scale": 0
 			}
