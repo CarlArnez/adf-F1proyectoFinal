@@ -15,23 +15,68 @@
 					"name": "source1"
 				}
 			],
-			"sinks": [],
+			"sinks": [
+				{
+					"dataset": {
+						"referenceName": "sql_gold_pitStops",
+						"type": "DatasetReference"
+					},
+					"name": "sink1"
+				}
+			],
 			"transformations": [],
 			"scriptLines": [
 				"source(output(",
-				"          race_id as integer,",
-				"          driver_id as integer,",
+				"          race_sk as integer,",
+				"          date_sk as integer,",
+				"          driver_sk as integer,",
+				"          constructor_sk as integer,",
+				"          circuit_sk as integer,",
 				"          stop_number as integer,",
-				"          lap_number as integer,",
-				"          pit_time as timestamp,",
-				"          duration_str as string,",
+				"          lap_number as short,",
 				"          duration_ms as integer,",
-				"          {_cleaned_at} as timestamp",
+				"          duration_sec as decimal(8,3)",
 				"     ),",
 				"     allowSchemaDrift: true,",
 				"     validateSchema: false,",
 				"     isolationLevel: 'READ_UNCOMMITTED',",
-				"     format: 'table') ~> source1"
+				"     query: 'SELECT \\n    dr.race_sk,\\n    dd.date_sk,\\n    ddr.driver_sk,\\n    dc.constructor_sk,\\n    dci.circuit_sk,\\n    ps.stop_number,\\n    ps.lap_number,\\n    ps.duration_ms,\\n    CAST(ps.duration_ms / 1000.0 AS DECIMAL(8,3)) AS duration_sec\\nFROM silver.pit_stops ps\\nINNER JOIN silver.races r          ON ps.race_id = r.race_id\\nINNER JOIN silver.results res      ON ps.race_id = res.race_id AND ps.driver_id = res.driver_id\\nINNER JOIN gold.dim_race dr        ON ps.race_id = dr.race_id\\nINNER JOIN gold.dim_date dd        ON r.race_date = dd.full_date\\nINNER JOIN gold.dim_driver ddr     ON ps.driver_id = ddr.driver_id\\nINNER JOIN gold.dim_constructor dc ON res.constructor_id = dc.constructor_id\\nINNER JOIN gold.dim_circuit dci    ON r.circuit_id = dci.circuit_id\\nWHERE ps.duration_ms > 0',",
+				"     format: 'query') ~> source1",
+				"source1 sink(allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     input(",
+				"          pit_stop_sk as long,",
+				"          race_sk as integer,",
+				"          date_sk as integer,",
+				"          driver_sk as integer,",
+				"          constructor_sk as integer,",
+				"          circuit_sk as integer,",
+				"          stop_number as integer,",
+				"          lap_number as integer,",
+				"          duration_ms as integer,",
+				"          duration_sec as decimal(8,3),",
+				"          {_loaded_at} as timestamp",
+				"     ),",
+				"     deletable:false,",
+				"     insertable:true,",
+				"     updateable:false,",
+				"     upsertable:false,",
+				"     truncate:true,",
+				"     format: 'table',",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true,",
+				"     errorHandlingOption: 'stopOnFirstError',",
+				"     mapColumn(",
+				"          race_sk,",
+				"          date_sk,",
+				"          driver_sk,",
+				"          constructor_sk,",
+				"          circuit_sk,",
+				"          stop_number,",
+				"          lap_number,",
+				"          duration_ms,",
+				"          duration_sec",
+				"     )) ~> sink1"
 			]
 		}
 	}
